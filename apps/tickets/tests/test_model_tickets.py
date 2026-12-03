@@ -36,6 +36,93 @@ class TicketModelTest(TestCase):
         )
         self.assertEqual(ticket.usuario, self.user)
         self.assertEqual(ticket.resource, self.resource)
+        self.resource.refresh_from_db()
+        self.assertEqual(
+            self.resource.status,
+            Resource.StatusChoices.EM_MANUTENCAO,
+        )
+
+    def test_finalizing_last_open_ticket_makes_resource_available(self):
+        ticket = Ticket.objects.create(
+            titulo="Projetor não liga",
+            descricao="O projetor não liga ao pressionar o botão.",
+            usuario=self.user,
+            resource=self.resource,
+        )
+
+        ticket.status = Ticket.StatusChoices.FINALIZADO
+        ticket.save()
+        self.resource.refresh_from_db()
+
+        self.assertEqual(
+            self.resource.status,
+            Resource.StatusChoices.DISPONIVEL,
+        )
+
+    def test_finalizing_ticket_keeps_resource_in_maintenance_if_another_is_open(self):
+        ticket = Ticket.objects.create(
+            titulo="Projetor não liga",
+            descricao="O projetor não liga ao pressionar o botão.",
+            usuario=self.user,
+            resource=self.resource,
+        )
+        Ticket.objects.create(
+            titulo="Projetor com imagem falhando",
+            descricao="A imagem do projetor falha durante o uso.",
+            usuario=self.user,
+            resource=self.resource,
+        )
+
+        ticket.status = Ticket.StatusChoices.FINALIZADO
+        ticket.save()
+        self.resource.refresh_from_db()
+
+        self.assertEqual(
+            self.resource.status,
+            Resource.StatusChoices.EM_MANUTENCAO,
+        )
+
+    def test_deleting_last_open_ticket_makes_resource_available(self):
+        ticket = Ticket.objects.create(
+            titulo="Projetor não liga",
+            descricao="O projetor não liga ao pressionar o botão.",
+            usuario=self.user,
+            resource=self.resource,
+        )
+
+        ticket.delete()
+        self.resource.refresh_from_db()
+
+        self.assertEqual(
+            self.resource.status,
+            Resource.StatusChoices.DISPONIVEL,
+        )
+
+    def test_moving_open_ticket_updates_both_resources(self):
+        new_resource = Resource.objects.create(
+            nome="Notebook",
+            observacoes="Notebook disponível para empréstimo.",
+        )
+        ticket = Ticket.objects.create(
+            titulo="Projetor não liga",
+            descricao="O projetor não liga ao pressionar o botão.",
+            usuario=self.user,
+            resource=self.resource,
+        )
+
+        ticket.resource = new_resource
+        ticket.save()
+        self.resource.refresh_from_db()
+        new_resource.refresh_from_db()
+
+        self.assertEqual(
+            self.resource.status,
+            Resource.StatusChoices.DISPONIVEL,
+        )
+        self.assertEqual(
+            new_resource.status,
+            Resource.StatusChoices.EM_MANUTENCAO,
+        )
 
     def test_status_defaults_to_open(self):
         ticket = Ticket.objects.create(
