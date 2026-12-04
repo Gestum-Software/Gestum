@@ -136,15 +136,38 @@ class ReservationViewTest(TestCase):
             Resource.StatusChoices.INDISPONIVEL,
         )
 
-    def test_create_view_rejects_unavailable_resource(self):
+    def test_create_view_rejects_overlapping_reservation(self):
+        data = self.reservation_data(
+            resource=self.resource.pk,
+            inicio=timezone.localtime(self.inicio).strftime("%Y-%m-%dT%H:%M"),
+            fim=timezone.localtime(self.fim).strftime("%Y-%m-%dT%H:%M"),
+        )
         response = self.client.post(
             reverse("reservations:reservation_create"),
-            data=self.reservation_data(resource=self.resource.pk),
+            data=data,
         )
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("resource", response.context["form"].errors)
         self.assertEqual(Reservation.objects.count(), 1)
+
+    def test_create_view_allows_same_resource_at_another_time(self):
+        inicio = self.fim + timedelta(days=1)
+        fim = inicio + timedelta(hours=2)
+        response = self.client.post(
+            reverse("reservations:reservation_create"),
+            data=self.reservation_data(
+                resource=self.resource.pk,
+                inicio=timezone.localtime(inicio).strftime("%Y-%m-%dT%H:%M"),
+                fim=timezone.localtime(fim).strftime("%Y-%m-%dT%H:%M"),
+            ),
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("reservations:reservation_list"),
+        )
+        self.assertEqual(Reservation.objects.count(), 2)
 
     def test_create_view_post_with_invalid_data_does_not_create_reservation(
         self,

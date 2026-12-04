@@ -75,8 +75,16 @@ class ReservationFormTest(TestCase):
         self.assertEqual(form.cleaned_data["resource"], self.resource)
         self.assertEqual(form.cleaned_data["titulo"], "Apresentação trimestral")
 
-    def test_form_rejects_unavailable_resource(self):
+    def test_form_accepts_resource_reserved_at_another_time(self):
         self.resource.status = Resource.StatusChoices.INDISPONIVEL
+        self.resource.save(update_fields=["status"])
+
+        form = ReservationForm(data=self.form_data())
+
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_form_rejects_resource_in_maintenance(self):
+        self.resource.status = Resource.StatusChoices.EM_MANUTENCAO
         self.resource.save(update_fields=["status"])
 
         form = ReservationForm(data=self.form_data())

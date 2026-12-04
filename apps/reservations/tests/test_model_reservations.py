@@ -56,16 +56,41 @@ class ReservationModelTest(TestCase):
             Resource.StatusChoices.INDISPONIVEL,
         )
 
-    def test_cannot_create_reservation_for_unavailable_resource(self):
+    def test_cannot_create_overlapping_reservation(self):
         self.create_reservation(titulo="Primeira reserva")
 
         with self.assertRaisesRegex(
             ValidationError,
-            "O recurso não está disponível para reserva.",
+            "O recurso já está reservado neste período.",
         ):
             self.create_reservation(titulo="Segunda reserva")
 
         self.assertEqual(Reservation.objects.count(), 1)
+
+    def test_can_create_reservation_for_different_time_on_same_resource(self):
+        self.create_reservation(titulo="Primeira reserva")
+
+        second_start = self.fim + timedelta(hours=1)
+        second_reservation = self.create_reservation(
+            titulo="Segunda reserva",
+            inicio=second_start,
+            fim=second_start + timedelta(hours=2),
+        )
+
+        self.assertEqual(Reservation.objects.count(), 2)
+        self.assertEqual(second_reservation.resource, self.resource)
+
+    def test_reservations_can_be_back_to_back(self):
+        self.create_reservation(titulo="Primeira reserva")
+
+        second_reservation = self.create_reservation(
+            titulo="Segunda reserva",
+            inicio=self.fim,
+            fim=self.fim + timedelta(hours=1),
+        )
+
+        self.assertEqual(Reservation.objects.count(), 2)
+        self.assertEqual(second_reservation.inicio, self.fim)
 
     def test_model_field_configuration(self):
         titulo = Reservation._meta.get_field("titulo")
