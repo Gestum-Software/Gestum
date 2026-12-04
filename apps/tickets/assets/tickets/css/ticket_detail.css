@@ -1,40 +1,61 @@
 @import '../../css/base.css';
 
-
 header {
     display: flex;
-    justify-content: space-between;
-    padding: 2rem;
     align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.5rem clamp(1rem, 5vw, 3rem);
+}
+
+header img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+.link-voltar {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    border-radius: .5rem;
 }
 
 main {
     display: flex;
     justify-content: center;
-    align-items: center;
-    width: 100%;
+    align-items: flex-start;
+    width: min(100% - 2rem, 56rem);
+    margin: 0 auto 2rem;
 }
 
 #ticket-modal {
     display: flex;
     flex-direction: column;
-    padding: 2rem;
+    width: 100%;
+    padding: clamp(1rem, 4vw, 2rem);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: .75rem;
     background-color: var(--surface);
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-around;
+}
+
+#ticket-modal h1 {
+    color: var(--text-primary);
+    font-size: clamp(1.4rem, 4vw, 1.8rem);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
 }
 
 .back-button {
-    background-color: var(--primary);
-    border-radius: 8px;
     display: flex;
-    flex-direction: column;
+    min-height: 44px;
+    justify-content: center;
     align-items: center;
-    padding: 1rem 0rem;
+    padding: .75rem 1rem;
+    border-radius: .5rem;
+    background-color: var(--primary);
     text-decoration: none;
     color: var(--white-text);
 }
@@ -42,20 +63,86 @@ main {
 .container-ticket-data {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
-    padding-bottom: 1.5rem;
-    padding-top: 1.5rem;
+    gap: 1rem;
+    padding: 1.5rem 0;
+}
+
+.ticket-data {
+    min-width: 0;
+}
+
+.label {
+    margin-bottom: .4rem;
+    color: var(--text-primary);
+    font-weight: 700;
 }
 
 .data {
     display: flex;
-    justify-content: flex-start;
+    min-height: 44px;
+    align-items: center;
     padding: .75rem;
     border: 1px solid var(--border);
-    border-radius: 4px;
+    border-radius: .35rem;
     background-color: var(--background);
+    color: var(--text-primary);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
 .description-data {
-    padding-bottom: 2.5rem;
+    min-height: 5rem;
+    align-items: flex-start;
+    white-space: pre-wrap;
+}
+
+a:focus-visible {
+    outline: 3px solid var(--secondary);
+    outline-offset: 3px;
+}
+
+@media (max-width: 39.99rem) {
+    header {
+        padding-block: 1rem;
+    }
+
+    main {
+        width: min(100% - 1.5rem, 35rem);
+    }
+}
+
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+    main {
+        width: min(100% - 3rem, 50rem);
+        margin-top: 1rem;
+    }
+}
+
+@media (min-width: 64rem) {
+    main {
+        align-items: center;
+        min-height: calc(100vh - 7rem);
+    }
+}
+
+@media (hover: hover) {
+    .back-button:hover {
+        background-color: var(--secondary);
+    }
+
+    .link-voltar:hover {
+        color: var(--secondary);
+        background-color: var(--background);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
 }
