@@ -1,4 +1,5 @@
 from django import forms
+from apps.resources.models import Resource
 from .models import Reservation
 
 
@@ -42,3 +43,11 @@ class ReservationForm(forms.ModelForm):
 
         self.fields["inicio"].input_formats = ["%Y-%m-%dT%H:%M"]
         self.fields["fim"].input_formats = ["%Y-%m-%dT%H:%M"]
+        available_resources = Resource.objects.filter(
+            status=Resource.StatusChoices.DISPONIVEL,
+        )
+        if self.instance.pk:
+            available_resources = available_resources | Resource.objects.filter(
+                pk=self.instance.resource_id,
+            )
+        self.fields["resource"].queryset = available_resources
