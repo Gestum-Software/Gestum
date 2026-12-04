@@ -33,6 +33,13 @@ class TicketCreateView(LoginRequiredMixin, CreateView):
     form_class = TicketForm
     success_url = reverse_lazy('tickets:ticket_list')
 
+    def get_initial(self):
+        initial = super().get_initial()
+        resource_id = self.request.GET.get("resource")
+        if resource_id:
+            initial["resource"] = resource_id
+        return initial
+
     def form_valid(self, form):
         form.instance.usuario = self.request.user
         return super().form_valid(form)
