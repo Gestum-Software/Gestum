@@ -73,6 +73,19 @@ class TicketViewTest(TestCase):
         self.assertTemplateUsed(response, "tickets/ticket_form.html")
         self.assertIsInstance(response.context["form"].instance, Ticket)
         self.assertIsNone(response.context["form"].instance.pk)
+        self.assertIsNone(response.context["form"]["resource"].value())
+
+    def test_create_view_preselects_resource_from_query_parameter(self):
+        response = self.client.get(
+            reverse("tickets:ticket_create"),
+            data={"resource": self.resource.pk},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.context["form"]["resource"].value(),
+            str(self.resource.pk),
+        )
 
     def test_create_view_post_with_invalid_data_does_not_create_ticket(self):
         response = self.client.post(
