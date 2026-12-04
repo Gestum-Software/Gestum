@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
+from django.contrib.auth.models import Group, Permission
 from django.test import TestCase
 from django.urls import reverse
 
@@ -156,6 +156,24 @@ class TicketViewTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "tickets/ticket_form.html")
         self.assertEqual(response.context["form"].instance, self.ticket)
+        self.assertNotIn("status", response.context["form"].fields)
+
+    def test_technician_can_update_another_users_ticket(self):
+        technician = User.objects.create_user(
+            username="tecnico-teste",
+            password="senha-segura",
+        )
+        technician.groups.add(Group.objects.get(name="tecnico"))
+        self.client.force_login(technician)
+
+        response = self.client.get(
+            reverse(
+                "tickets:ticket_update",
+                kwargs={"titulo": self.ticket.titulo},
+            )
+        )
+
+        self.assertEqual(response.status_code, 200)
 
     def test_update_view_post_updates_ticket_and_redirects(self):
         response = self.client.post(
@@ -167,6 +185,7 @@ class TicketViewTest(TestCase):
                 "titulo": "Projetor revisado",
                 "descricao": "O projetor foi revisado pela equipe.",
                 "resource": self.resource.pk,
+                "status": Ticket.StatusChoices.FINALIZADO,
             },
         )
 
@@ -180,6 +199,37 @@ class TicketViewTest(TestCase):
         )
         self.assertEqual(self.ticket.usuario, self.user)
         self.assertEqual(self.ticket.resource, self.resource)
+        self.assertEqual(self.ticket.status, Ticket.StatusChoices.ABERTO)
+
+    def test_user_with_status_permission_can_finalize_ticket(self):
+        self.user.user_permissions.add(
+            Permission.objects.get(
+                content_type__app_label="tickets",
+                codename="change_ticket_status",
+            )
+        )
+        response = self.client.post(
+            reverse(
+                "tickets:ticket_update",
+                kwargs={"titulo": self.ticket.titulo},
+            ),
+            data={
+                "titulo": self.ticket.titulo,
+                "descricao": self.ticket.descricao,
+                "resource": self.resource.pk,
+                "status": Ticket.StatusChoices.FINALIZADO,
+            },
+        )
+
+        self.ticket.refresh_from_db()
+        self.resource.refresh_from_db()
+
+        self.assertRedirects(response, reverse("tickets:ticket_list"))
+        self.assertEqual(self.ticket.status, Ticket.StatusChoices.FINALIZADO)
+        self.assertEqual(
+            self.resource.status,
+            Resource.StatusChoices.DISPONIVEL,
+        )
 
     def test_owner_from_another_user_cannot_update_or_delete_ticket(self):
         self.client.force_login(self.other_user)
