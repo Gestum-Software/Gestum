@@ -43,8 +43,8 @@ class ReservationForm(forms.ModelForm):
 
         self.fields["inicio"].input_formats = ["%Y-%m-%dT%H:%M"]
         self.fields["fim"].input_formats = ["%Y-%m-%dT%H:%M"]
-        available_resources = Resource.objects.filter(
-            status=Resource.StatusChoices.DISPONIVEL,
+        available_resources = Resource.objects.exclude(
+            status=Resource.StatusChoices.EM_MANUTENCAO,
         )
         if self.instance.pk:
             available_resources = available_resources | Resource.objects.filter(

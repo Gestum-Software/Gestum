@@ -36,11 +36,25 @@ class Reservation(models.Model):
                 )
             if (
                 original_resource_id != self.resource_id
-                and self.resource.status != Resource.StatusChoices.DISPONIVEL
+                and self.resource.status == Resource.StatusChoices.EM_MANUTENCAO
             ):
                 raise ValidationError({
                     "resource": "O recurso não está disponível para reserva.",
                 })
+            if self.inicio and self.fim:
+                conflicting_reservations = type(self).objects.filter(
+                    resource_id=self.resource_id,
+                    inicio__lt=self.fim,
+                    fim__gt=self.inicio,
+                )
+                if self.pk:
+                    conflicting_reservations = conflicting_reservations.exclude(
+                        pk=self.pk,
+                    )
+                if conflicting_reservations.exists():
+                    raise ValidationError({
+                        "resource": "O recurso já está reservado neste período.",
+                    })
 
     def save(self, *args, **kwargs):
         with transaction.atomic():
@@ -51,7 +65,13 @@ class Reservation(models.Model):
                     .values_list("resource_id", flat=True)
                     .first()
                 )
+            resource = Resource.objects.select_for_update().get(
+                pk=self.resource_id,
+            )
+            self.resource = resource
+            self.clean()
 
+            result = super().save(*args, **kwargs)
             update_fields = kwargs.get("update_fields")
             resource_is_being_changed = (
                 original_resource_id != self.resource_id
@@ -61,22 +81,13 @@ class Reservation(models.Model):
                     or "resource_id" in update_fields
                 )
             )
-
-            if resource_is_being_changed:
-                resource = Resource.objects.select_for_update().get(
-                    pk=self.resource_id,
-                )
-                if resource.status != Resource.StatusChoices.DISPONIVEL:
-                    raise ValidationError({
-                        "resource": "O recurso não está disponível para reserva.",
-                    })
-
-                result = super().save(*args, **kwargs)
+            if (
+                resource_is_being_changed
+                and resource.status == Resource.StatusChoices.DISPONIVEL
+            ):
                 resource.status = Resource.StatusChoices.INDISPONIVEL
                 resource.save(update_fields=["status"])
-                return result
-
-            return super().save(*args, **kwargs)
+            return result
 
     def __str__(self):
         return f"{self.titulo}"
