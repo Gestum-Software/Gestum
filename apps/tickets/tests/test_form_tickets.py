@@ -35,6 +35,25 @@ class TicketFormTest(TestCase):
         self.assertNotIn("status", form.fields)
         self.assertNotIn("usuario", form.fields)
 
+    def test_form_exposes_status_only_when_user_can_change_it(self):
+        form = TicketForm(can_change_status=True)
+
+        self.assertEqual(
+            list(form.fields),
+            ["titulo", "descricao", "resource", "status"],
+        )
+        self.assertEqual(
+            list(form.fields["status"].choices),
+            [
+                ("aberto", "Aberto"),
+                ("finalizado", "Finalizado"),
+            ],
+        )
+        self.assertEqual(
+            form.fields["status"].widget.attrs["class"],
+            "campo-status",
+        )
+
     def test_form_uses_expected_widgets_and_attributes(self):
         form = TicketForm()
 
@@ -124,3 +143,19 @@ class TicketFormTest(TestCase):
         self.assertEqual(updated_ticket.status, Ticket.StatusChoices.ABERTO)
         self.assertEqual(updated_ticket.usuario, self.user)
         self.assertEqual(updated_ticket.resource, self.resource)
+
+    def test_form_ignores_submitted_status_without_permission(self):
+        form = TicketForm(
+            data={
+                "titulo": self.ticket.titulo,
+                "descricao": self.ticket.descricao,
+                "resource": self.resource.pk,
+                "status": Ticket.StatusChoices.FINALIZADO,
+            },
+            instance=self.ticket,
+        )
+
+        self.assertTrue(form.is_valid(), form.errors.as_text())
+        updated_ticket = form.save()
+
+        self.assertEqual(updated_ticket.status, Ticket.StatusChoices.ABERTO)

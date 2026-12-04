@@ -82,6 +82,24 @@ class TicketModelTest(TestCase):
             Resource.StatusChoices.EM_MANUTENCAO,
         )
 
+    def test_reopening_ticket_puts_resource_back_in_maintenance(self):
+        ticket = Ticket.objects.create(
+            titulo="Projetor não liga",
+            descricao="O projetor foi reparado.",
+            status=Ticket.StatusChoices.FINALIZADO,
+            usuario=self.user,
+            resource=self.resource,
+        )
+
+        ticket.status = Ticket.StatusChoices.ABERTO
+        ticket.save()
+        self.resource.refresh_from_db()
+
+        self.assertEqual(
+            self.resource.status,
+            Resource.StatusChoices.EM_MANUTENCAO,
+        )
+
     def test_deleting_last_open_ticket_makes_resource_available(self):
         ticket = Ticket.objects.create(
             titulo="Projetor não liga",
