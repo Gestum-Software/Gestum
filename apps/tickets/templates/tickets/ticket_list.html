@@ -19,7 +19,7 @@
 		</header>
 
 		<main>
-			{% if perms.resources.add_resource %}
+			{% if perms.tickets.add_ticket %}
 			<div class="container-btn-abrir">
 				<a class="btn-abrir-chamado" href="{% url 'tickets:ticket_create' %}">Abrir chamado</a>
 			</div>
