@@ -49,7 +49,7 @@
                         </div>
                     </div>
                     <div class="recurso-actions">
-                        <a href="{% url 'tickets:ticket_create' %}" class="recurso-action">
+                        <a href="{% url 'tickets:ticket_create' %}?resource={{ recurso.pk }}" class="recurso-action">
                             <i class="fa-solid fa-triangle-exclamation" style="color: #bd180f;"></i>
                             Abrir chamado
                         </a>

@@ -72,3 +72,13 @@ main {
     text-decoration: none;
     display: inline-block;
 }
+
+.btn-abrir-chamado {
+    text-decoration: none;
+    color: var(--white-text);
+    background-color: var(--primary);
+    border-radius: .5rem;
+    padding: .75rem 6rem;
+    transition: transform .3s ease;
+    display: inline-block;
+}
