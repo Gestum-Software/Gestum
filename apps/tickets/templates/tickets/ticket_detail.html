@@ -38,6 +38,21 @@
                     <p class="label" >Descrição:</p>
                     <div class="data description-data">{{ object.descricao }}</div>
                 </div>
+
+                <div class="ticket-data">
+                    <p class="label">Status:</p>
+                    <div class="data description-data">{{ object.status }}</div>
+                </div>
+
+                <div class="ticket-data">
+                    <p class="label">Aberto por:</p>
+                    <div class="data description-data">{{ object.usuario }}</div>
+                </div>
+
+                <div class="ticket-data">
+                    <p class="label">Recurso:</p>
+                    <div class="data description-data">{{ object.resource }}</div>
+                </div>
             </div>
 
             <a href="{% url 'tickets:ticket_list' %}" class="back-button">Fechar</a>
