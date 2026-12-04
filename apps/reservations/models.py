@@ -4,6 +4,29 @@ from django.db import models, transaction
 from apps.resources.models import Resource
 
 
+def _sync_resource_status(resource_id):
+    with transaction.atomic():
+        resource = Resource.objects.select_for_update().filter(
+            pk=resource_id,
+        ).first()
+        if resource is None:
+            return
+        if resource.status == Resource.StatusChoices.EM_MANUTENCAO:
+            return
+
+        has_reservations = Reservation.objects.filter(
+            resource_id=resource_id,
+        ).exists()
+        status = (
+            Resource.StatusChoices.INDISPONIVEL
+            if has_reservations
+            else Resource.StatusChoices.DISPONIVEL
+        )
+        if resource.status != status:
+            resource.status = status
+            resource.save(update_fields=["status"])
+
+
 class Reservation(models.Model):
 
     titulo = models.CharField(max_length=50)
@@ -65,28 +88,33 @@ class Reservation(models.Model):
                     .values_list("resource_id", flat=True)
                     .first()
                 )
+            update_fields = kwargs.get("update_fields")
+            resource_is_in_update = (
+                update_fields is None
+                or "resource" in update_fields
+                or "resource_id" in update_fields
+            )
+            resource_id_to_save = (
+                self.resource_id
+                if resource_is_in_update
+                else original_resource_id
+            )
             resource = Resource.objects.select_for_update().get(
-                pk=self.resource_id,
+                pk=resource_id_to_save,
             )
             self.resource = resource
             self.clean()
 
             result = super().save(*args, **kwargs)
-            update_fields = kwargs.get("update_fields")
             resource_is_being_changed = (
                 original_resource_id != self.resource_id
-                and (
-                    update_fields is None
-                    or "resource" in update_fields
-                    or "resource_id" in update_fields
-                )
+                and resource_is_in_update
             )
-            if (
-                resource_is_being_changed
-                and resource.status == Resource.StatusChoices.DISPONIVEL
-            ):
-                resource.status = Resource.StatusChoices.INDISPONIVEL
-                resource.save(update_fields=["status"])
+            resource_ids = {self.resource_id}
+            if resource_is_being_changed and original_resource_id:
+                resource_ids.add(original_resource_id)
+            for resource_id in resource_ids:
+                _sync_resource_status(resource_id)
             return result
 
     def __str__(self):
