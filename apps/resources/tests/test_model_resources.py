@@ -43,6 +43,7 @@ class ResourcesModelTest(TestCase):
             Resource.StatusChoices.choices,
             [
                 ("disponivel", "Disponível"),
+                ("indisponivel", "Indisponível"),
                 ("manutencao", "Em Manutenção"),
             ],
         )
