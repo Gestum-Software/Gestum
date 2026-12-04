@@ -19,7 +19,11 @@
 		</header>
 
 		<main>
-			<h1>Chamados</h1>
+			{% if perms.resources.add_resource %}
+			<div class="container-btn-abrir">
+				<a class="btn-abrir-chamado" href="{% url 'tickets:ticket_create' %}">Abrir chamado</a>
+			</div>
+			{% endif %}
 
 			<div class="ticket-list">
 				{% for ticket in object_list %}
