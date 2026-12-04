@@ -63,6 +63,11 @@
                             <i class="fa-solid fa-circle-check fa-lg" style="color: #2ba84a;"></i>
                             {{ recurso.status }}
                         </div>
+
+                        <div class="resource-detail recurso-action">
+                            <i class="fa-solid fa-info fa-lg" style="color: #6b3030;"></i>
+                            <a href="{% url 'resource:resource_detail' recurso.nome %}">Ver detalhes</a>
+                        </div>
                     </div>
                 </div>
             {% empty %}
