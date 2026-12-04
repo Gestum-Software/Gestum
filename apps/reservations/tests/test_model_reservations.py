@@ -50,6 +50,103 @@ class ReservationModelTest(TestCase):
         self.assertEqual(reservation.fim, self.fim)
         self.assertEqual(reservation.usuario, self.user)
         self.assertEqual(reservation.resource, self.resource)
+        self.resource.refresh_from_db()
+        self.assertEqual(
+            self.resource.status,
+            Resource.StatusChoices.INDISPONIVEL,
+        )
+
+    def test_cannot_create_overlapping_reservation(self):
+        self.create_reservation(titulo="Primeira reserva")
+
+        with self.assertRaisesRegex(
+            ValidationError,
+            "O recurso já está reservado neste período.",
+        ):
+            self.create_reservation(titulo="Segunda reserva")
+
+        self.assertEqual(Reservation.objects.count(), 1)
+
+    def test_can_create_reservation_for_different_time_on_same_resource(self):
+        self.create_reservation(titulo="Primeira reserva")
+
+        second_start = self.fim + timedelta(hours=1)
+        second_reservation = self.create_reservation(
+            titulo="Segunda reserva",
+            inicio=second_start,
+            fim=second_start + timedelta(hours=2),
+        )
+
+        self.assertEqual(Reservation.objects.count(), 2)
+        self.assertEqual(second_reservation.resource, self.resource)
+
+    def test_reservations_can_be_back_to_back(self):
+        self.create_reservation(titulo="Primeira reserva")
+
+        second_reservation = self.create_reservation(
+            titulo="Segunda reserva",
+            inicio=self.fim,
+            fim=self.fim + timedelta(hours=1),
+        )
+
+        self.assertEqual(Reservation.objects.count(), 2)
+        self.assertEqual(second_reservation.inicio, self.fim)
+
+    def test_updating_reservation_releases_previous_resource(self):
+        reservation = self.create_reservation()
+        new_resource = Resource.objects.create(
+            nome="Notebook",
+            observacoes="Notebook disponível para empréstimo.",
+        )
+
+        reservation.resource = new_resource
+        reservation.save()
+
+        self.resource.refresh_from_db()
+        new_resource.refresh_from_db()
+        self.assertEqual(
+            self.resource.status,
+            Resource.StatusChoices.DISPONIVEL,
+        )
+        self.assertEqual(
+            new_resource.status,
+            Resource.StatusChoices.INDISPONIVEL,
+        )
+
+    def test_deleting_last_reservation_releases_resource(self):
+        reservation = self.create_reservation()
+
+        reservation.delete()
+
+        self.resource.refresh_from_db()
+        self.assertEqual(
+            self.resource.status,
+            Resource.StatusChoices.DISPONIVEL,
+        )
+
+    def test_deleting_reservation_keeps_resource_unavailable_if_still_reserved(
+        self,
+    ):
+        first_reservation = self.create_reservation()
+        second_reservation = self.create_reservation(
+            titulo="Segunda reserva",
+            inicio=self.fim,
+            fim=self.fim + timedelta(hours=1),
+        )
+
+        first_reservation.delete()
+        self.resource.refresh_from_db()
+        self.assertEqual(
+            self.resource.status,
+            Resource.StatusChoices.INDISPONIVEL,
+        )
+
+        second_reservation.delete()
+        self.resource.refresh_from_db()
+        self.assertEqual(
+            self.resource.status,
+            Resource.StatusChoices.DISPONIVEL,
+        )
 
     def test_model_field_configuration(self):
         titulo = Reservation._meta.get_field("titulo")

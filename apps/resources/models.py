@@ -5,6 +5,7 @@ class Resource(models.Model):
 
     class StatusChoices(models.TextChoices):
         DISPONIVEL = 'disponivel', 'Disponível'
+        INDISPONIVEL = 'indisponivel', 'Indisponível'
         EM_MANUTENCAO = 'manutencao', 'Em Manutenção'
 
     nome = models.CharField(max_length=50) 

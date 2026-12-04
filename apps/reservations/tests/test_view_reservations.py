@@ -69,6 +69,10 @@ class ReservationViewTest(TestCase):
 
     def setUp(self):
         self.client.force_login(self.user)
+        self.available_resource = Resource.objects.create(
+            nome="Notebook",
+            observacoes="Notebook disponível para empréstimo.",
+        )
 
     def reservation_data(self, **overrides):
         data = {
@@ -76,7 +80,7 @@ class ReservationViewTest(TestCase):
             "observacoes": "Reserva para a reunião da equipe.",
             "inicio": "2026-09-16T10:00",
             "fim": "2026-09-16T12:00",
-            "resource": self.resource.pk,
+            "resource": self.available_resource.pk,
         }
         data.update(overrides)
         return data
@@ -121,11 +125,49 @@ class ReservationViewTest(TestCase):
             reverse("reservations:reservation_list"),
         )
         self.assertEqual(created_reservation.usuario, self.user)
-        self.assertEqual(created_reservation.resource, self.resource)
+        self.assertEqual(created_reservation.resource, self.available_resource)
         self.assertEqual(
             created_reservation.observacoes,
             "Reserva para a reunião da equipe.",
         )
+        self.available_resource.refresh_from_db()
+        self.assertEqual(
+            self.available_resource.status,
+            Resource.StatusChoices.INDISPONIVEL,
+        )
+
+    def test_create_view_rejects_overlapping_reservation(self):
+        data = self.reservation_data(
+            resource=self.resource.pk,
+            inicio=timezone.localtime(self.inicio).strftime("%Y-%m-%dT%H:%M"),
+            fim=timezone.localtime(self.fim).strftime("%Y-%m-%dT%H:%M"),
+        )
+        response = self.client.post(
+            reverse("reservations:reservation_create"),
+            data=data,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("resource", response.context["form"].errors)
+        self.assertEqual(Reservation.objects.count(), 1)
+
+    def test_create_view_allows_same_resource_at_another_time(self):
+        inicio = self.fim + timedelta(days=1)
+        fim = inicio + timedelta(hours=2)
+        response = self.client.post(
+            reverse("reservations:reservation_create"),
+            data=self.reservation_data(
+                resource=self.resource.pk,
+                inicio=timezone.localtime(inicio).strftime("%Y-%m-%dT%H:%M"),
+                fim=timezone.localtime(fim).strftime("%Y-%m-%dT%H:%M"),
+            ),
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("reservations:reservation_list"),
+        )
+        self.assertEqual(Reservation.objects.count(), 2)
 
     def test_create_view_post_with_invalid_data_does_not_create_reservation(
         self,
@@ -227,6 +269,7 @@ class ReservationViewTest(TestCase):
             data=self.reservation_data(
                 titulo="Apresentação trimestral atualizada",
                 observacoes="Reserva revisada.",
+                resource=self.resource.pk,
             ),
         )
 
@@ -242,6 +285,7 @@ class ReservationViewTest(TestCase):
         )
         self.assertEqual(self.reservation.observacoes, "Reserva revisada.")
         self.assertEqual(self.reservation.usuario, self.user)
+        self.assertEqual(self.reservation.resource, self.resource)
 
     def test_owner_from_another_user_cannot_update_or_delete_reservation(self):
         self.client.force_login(self.other_user)
