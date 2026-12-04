@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
+from django.contrib.auth.models import Group, Permission
 from django.test import TestCase
 from django.urls import reverse
 
@@ -157,6 +157,23 @@ class TicketViewTest(TestCase):
         self.assertTemplateUsed(response, "tickets/ticket_form.html")
         self.assertEqual(response.context["form"].instance, self.ticket)
         self.assertNotIn("status", response.context["form"].fields)
+
+    def test_technician_can_update_another_users_ticket(self):
+        technician = User.objects.create_user(
+            username="tecnico-teste",
+            password="senha-segura",
+        )
+        technician.groups.add(Group.objects.get(name="tecnico"))
+        self.client.force_login(technician)
+
+        response = self.client.get(
+            reverse(
+                "tickets:ticket_update",
+                kwargs={"titulo": self.ticket.titulo},
+            )
+        )
+
+        self.assertEqual(response.status_code, 200)
 
     def test_update_view_post_updates_ticket_and_redirects(self):
         response = self.client.post(
