@@ -1,11 +1,82 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+
+    <title>Gestum | Abrir chamado</title>
+
+    <link rel="stylesheet" href="{% static 'tickets/css/ticket_form.css' %}">
 </head>
 <body>
-    <h1>CreateView</h1>
+
+    <main class="page">
+
+        <!-- Cabeçalho -->
+        <header class="topbar">
+
+            <a href="#" class="brand">
+                Gestum
+            </a>
+
+            <a href="#" class="back-button" aria-label="Voltar">
+                <span class="back-arrow"></span>
+            </a>
+
+        </header>
+
+        <!-- Formulário -->
+        <section class="form-card">
+
+            <h1>Abrir chamado</h1>
+
+            <form class="ticket-form" action="#" method="post">
+
+                <!-- Campo título -->
+                <div class="field">
+
+                    <label for="ticket-title">
+                        Título:
+                    </label>
+
+                    <input
+                        type="text"
+                        id="ticket-title"
+                        name="title"
+                        placeholder="Título do chamado"
+                        required
+                    >
+
+                </div>
+
+                <!-- Campo descrição -->
+                <div class="field">
+
+                    <label for="ticket-description">
+                        Descrição:
+                    </label>
+
+                    <textarea
+                        id="ticket-description"
+                        name="description"
+                        placeholder="Descrição do chamado"
+                        required
+                    ></textarea>
+
+                </div>
+
+                <!-- Botão -->
+                <button class="submit-button" type="submit">
+                    Abrir
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+
 </body>
 </html>
+
