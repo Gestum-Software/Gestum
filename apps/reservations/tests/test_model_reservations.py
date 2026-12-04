@@ -92,6 +92,62 @@ class ReservationModelTest(TestCase):
         self.assertEqual(Reservation.objects.count(), 2)
         self.assertEqual(second_reservation.inicio, self.fim)
 
+    def test_updating_reservation_releases_previous_resource(self):
+        reservation = self.create_reservation()
+        new_resource = Resource.objects.create(
+            nome="Notebook",
+            observacoes="Notebook disponível para empréstimo.",
+        )
+
+        reservation.resource = new_resource
+        reservation.save()
+
+        self.resource.refresh_from_db()
+        new_resource.refresh_from_db()
+        self.assertEqual(
+            self.resource.status,
+            Resource.StatusChoices.DISPONIVEL,
+        )
+        self.assertEqual(
+            new_resource.status,
+            Resource.StatusChoices.INDISPONIVEL,
+        )
+
+    def test_deleting_last_reservation_releases_resource(self):
+        reservation = self.create_reservation()
+
+        reservation.delete()
+
+        self.resource.refresh_from_db()
+        self.assertEqual(
+            self.resource.status,
+            Resource.StatusChoices.DISPONIVEL,
+        )
+
+    def test_deleting_reservation_keeps_resource_unavailable_if_still_reserved(
+        self,
+    ):
+        first_reservation = self.create_reservation()
+        second_reservation = self.create_reservation(
+            titulo="Segunda reserva",
+            inicio=self.fim,
+            fim=self.fim + timedelta(hours=1),
+        )
+
+        first_reservation.delete()
+        self.resource.refresh_from_db()
+        self.assertEqual(
+            self.resource.status,
+            Resource.StatusChoices.INDISPONIVEL,
+        )
+
+        second_reservation.delete()
+        self.resource.refresh_from_db()
+        self.assertEqual(
+            self.resource.status,
+            Resource.StatusChoices.DISPONIVEL,
+        )
+
     def test_model_field_configuration(self):
         titulo = Reservation._meta.get_field("titulo")
         observacoes = Reservation._meta.get_field("observacoes")
