@@ -1,11 +1,17 @@
 @import '../../css/base.css';
 
 header {
-    height: 72px;
     display: flex;
     align-items: center;
-    padding: 0 8%;
+    min-height: 4.5rem;
+    padding: .75rem clamp(1rem, 8vw, 8%);
     background: var(--surface);
+}
+
+header img {
+    display: block;
+    max-width: 100%;
+    height: auto;
 }
 
 .logo-placeholder {
@@ -15,9 +21,10 @@ header {
 
 main {
     min-height: calc(100vh - 72px);
+    min-height: calc(100svh - 4.5rem);
     display: grid;
     place-items: center;
-    padding: 24px;
+    padding: clamp(1rem, 4vw, 2rem);
 }
 
 .modal {
@@ -26,11 +33,13 @@ main {
     background: var(--surface);
     border-radius: 12px;
     box-shadow: 0 16px 40px rgb(0 0 0 / 12%);
+    color: var(--text-primary);
 }
 
 h1 {
     margin: 0 0 12px;
-    font-size: 1.5rem;
+    font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+    overflow-wrap: anywhere;
 }
 
 .message {
@@ -45,7 +54,11 @@ h1 {
 }
 
 .button {
-    padding: 10px 16px;
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    padding: .625rem 1rem;
     border: 0;
     border-radius: 6px;
     font: inherit;
@@ -67,4 +80,65 @@ h1 {
 .button:focus-visible {
     outline: 3px solid var(--border);
     outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+    header {
+        padding: .75rem 1rem;
+    }
+
+    main {
+        min-height: calc(100svh - 4.5rem);
+        align-items: start;
+    }
+
+    .modal {
+        padding: 1.25rem;
+    }
+
+    .actions {
+        flex-direction: column-reverse;
+    }
+
+    .button {
+        width: 100%;
+    }
+}
+
+@media (min-width: 601px) and (max-width: 1024px) {
+    .modal {
+        width: min(100%, 32rem);
+        padding: 1.75rem;
+    }
+}
+
+@media (min-width: 1025px) {
+    .modal {
+        width: min(100%, 30rem);
+    }
+}
+
+@media (hover: hover) {
+    .cancel:hover {
+        filter: brightness(1.2);
+    }
+
+    .delete:hover {
+        filter: brightness(1.15);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
 }

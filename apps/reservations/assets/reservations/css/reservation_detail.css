@@ -1,11 +1,17 @@
 @import '../../css/base.css';
 
+header img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
 
 header {
     display: flex;
     justify-content: space-between;
-    padding: 2rem;
     align-items: center;
+    gap: 1rem;
+    padding: 1.5rem clamp(1rem, 4vw, 2rem);
 }
 
 main {
@@ -13,20 +19,33 @@ main {
     justify-content: center;
     align-items: center;
     width: 100%;
-    height: 80vh;
+    min-height: 60vh;
+    padding: 1rem;
+}
+
+.link-voltar {
+    display: inline-flex;
+    width: 2.75rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
 }
 
 #reservation-modal {
     display: flex;
     flex-direction: column;
+    gap: 1.25rem;
+    width: min(100%, 42rem);
     padding: 2rem;
     border: 1px solid var(--border);
     border-radius: 12px;
     background-color: var(--surface);
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-around;
+    color: var(--text-primary);
+}
+
+#reservation-modal h1 {
+    overflow-wrap: anywhere;
 }
 
 .back-button {
@@ -35,7 +54,9 @@ main {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 1rem 0rem;
+    padding: 1rem 0;
+    min-height: 2.75rem;
+    justify-content: center;
     text-decoration: none;
     color: var(--white-text);
 }
@@ -50,29 +71,93 @@ main {
     display: flex;
     justify-content: flex-start;
     padding: .70rem;
+    min-width: 0;
     border: 1px solid var(--border);
     border-radius: 4px;
     background-color: var(--background);
+    overflow-wrap: anywhere;
 }
 
 .description-data {
-    padding-bottom: 1.5rem;
+    min-height: 4rem;
 }
 
 .reservation-date {
     display: flex;
     justify-content: center;
     align-items: center;
+    gap: .5rem;
     border-radius: .5rem;
     border: solid 1px var(--border);
     width: 100%;
+    min-height: 2.75rem;
     padding: .5rem;
     background-color: var(--background);
-    display: flex;
-    justify-content: center;
 }
 
 .reservation-date a {
     text-decoration: none;
     color: var(--text-primary);
+}
+
+:is(a, button, input, select, textarea):focus-visible {
+    outline: 3px solid var(--secondary);
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    header {
+        padding: 1rem;
+    }
+
+    main {
+        align-items: flex-start;
+        padding: .5rem 1rem 1rem;
+    }
+
+    #reservation-modal {
+        gap: 1rem;
+        padding: 1.25rem;
+    }
+
+    #reservation-modal h1 {
+        font-size: 1.5rem;
+    }
+}
+
+@media (min-width: 601px) and (max-width: 1024px) {
+    main {
+        padding: 1.5rem 2rem;
+    }
+
+    #reservation-modal {
+        padding: 1.75rem;
+    }
+}
+
+@media (min-width: 1025px) {
+    main {
+        padding: 2rem;
+    }
+}
+
+@media (hover: hover) {
+    .back-button:hover {
+        filter: brightness(1.2);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
 }
