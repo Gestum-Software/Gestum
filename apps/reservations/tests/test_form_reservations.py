@@ -75,6 +75,15 @@ class ReservationFormTest(TestCase):
         self.assertEqual(form.cleaned_data["resource"], self.resource)
         self.assertEqual(form.cleaned_data["titulo"], "Apresentação trimestral")
 
+    def test_form_rejects_unavailable_resource(self):
+        self.resource.status = Resource.StatusChoices.INDISPONIVEL
+        self.resource.save(update_fields=["status"])
+
+        form = ReservationForm(data=self.form_data())
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("resource", form.errors)
+
     def test_form_rejects_missing_required_fields(self):
         data = self.form_data(
             titulo="",

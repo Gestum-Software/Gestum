@@ -50,6 +50,22 @@ class ReservationModelTest(TestCase):
         self.assertEqual(reservation.fim, self.fim)
         self.assertEqual(reservation.usuario, self.user)
         self.assertEqual(reservation.resource, self.resource)
+        self.resource.refresh_from_db()
+        self.assertEqual(
+            self.resource.status,
+            Resource.StatusChoices.INDISPONIVEL,
+        )
+
+    def test_cannot_create_reservation_for_unavailable_resource(self):
+        self.create_reservation(titulo="Primeira reserva")
+
+        with self.assertRaisesRegex(
+            ValidationError,
+            "O recurso não está disponível para reserva.",
+        ):
+            self.create_reservation(titulo="Segunda reserva")
+
+        self.assertEqual(Reservation.objects.count(), 1)
 
     def test_model_field_configuration(self):
         titulo = Reservation._meta.get_field("titulo")
