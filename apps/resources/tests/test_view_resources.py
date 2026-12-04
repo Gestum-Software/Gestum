@@ -41,6 +41,10 @@ class ResourcesViewTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "resources/resource_list.html")
         self.assertIn(self.resource, response.context["object_list"])
+        self.assertContains(
+            response,
+            f'{reverse("tickets:ticket_create")}?resource={self.resource.pk}',
+        )
 
     def test_views_require_authentication(self):
         self.client.logout()
