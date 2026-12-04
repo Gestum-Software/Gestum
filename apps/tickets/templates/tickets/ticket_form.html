@@ -9,7 +9,7 @@
 
     <link rel="stylesheet" href="{% static 'tickets/css/ticket_form.css' %}">
 
-    <title>Gestum - Criar recurso</title>
+    <title>Gestum - Chamado</title>
 </head>
 <body>
     <header>
@@ -25,15 +25,23 @@
 
     <main>
         <div id="form-modal">
-            <h1>Abrir chamado</h1>
+            <h1>{% if form.instance.pk %}Editar chamado{% else %}Abrir chamado{% endif %}</h1>
 
             <div class="container-form">
                 <form class="form" action="" method="POST">
                     {% csrf_token %}
-                    {{ form.as_div }}
+                    {% for field in form %}
+                        {% if field.name != "status" or can_change_status %}
+                            <div>
+                                {{ field.label_tag }}
+                                {{ field }}
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
 
                     <button class="form-button" type="submit">
-                        Criar
+                        {% if form.instance.pk %}Salvar{% else %}Criar{% endif %}
                     </button>
                 </form>
             </div>

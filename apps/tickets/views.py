@@ -64,6 +64,24 @@ class TickerUpdateView(
     slug_field = 'titulo'
     permission_required = 'tickets.change_ticket'
 
+    def can_change_status(self):
+        user = self.request.user
+        return (
+            user.is_superuser
+            or user.groups.filter(name__in=("tecnico", "admin")).exists()
+            or user.has_perm('tickets.change_ticket_status')
+        )
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['can_change_status'] = self.can_change_status()
+        return kwargs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['can_change_status'] = self.can_change_status()
+        return context
+
 
 class TicketDeleteView(
     LoginRequiredMixin,

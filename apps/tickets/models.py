@@ -9,6 +9,11 @@ class Ticket(models.Model):
         ABERTO = 'aberto', 'Aberto'
         FINALIZADO = 'finalizado', 'Finalizado'
 
+    class Meta:
+        permissions = [
+            ('change_ticket_status', 'Can change ticket status'),
+        ]
+
     titulo = models.CharField(max_length=50)
     descricao = models.TextField(max_length=1500, blank=False, null=False)
     status = models.CharField(
