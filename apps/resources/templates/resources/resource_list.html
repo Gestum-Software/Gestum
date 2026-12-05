@@ -17,7 +17,7 @@
             <img src="{% static 'img/gestum-logo-SF.png' %}" alt="Logotipo do Gestum" width="100px">
         </div>
         <div>
-            <a href="{% url 'core:home' %}" class="link-voltar"><i class="fa-regular fa-circle-left fa-2xl" style="color: #6b3030;"></i></a>
+            <a href="{% url 'core:home' %}" class="link-voltar" aria-label="Voltar para a página inicial"><i class="fa-regular fa-circle-left fa-2xl" aria-hidden="true" style="color: #6b3030;"></i></a>
         </div>
     </header>
 
@@ -36,36 +36,36 @@
 
                         <div class="edit-delete">
                             {% if perms.resources.change_resource %}
-                            <a href="{% url 'resource:resource_update' recurso.nome %}">
-                                <i class="fa-solid fa-pen-to-square fa-lg" style="color: #692f2f;"></i>
+                            <a href="{% url 'resource:resource_update' recurso.nome %}" aria-label="Editar {{ recurso.nome }}">
+                                <i class="fa-solid fa-pen-to-square fa-lg" aria-hidden="true" style="color: #692f2f;"></i>
                             </a>
                             {% endif %}
 
                             {% if perms.resources.delete_resource %}
-                            <a href="{% url 'resource:resource_delete' recurso.nome %}">
-                                <i class="fa-solid fa-trash" style="color: #bd180f;"></i>
+                            <a href="{% url 'resource:resource_delete' recurso.nome %}" aria-label="Excluir {{ recurso.nome }}">
+                                <i class="fa-solid fa-trash" aria-hidden="true" style="color: #bd180f;"></i>
                             </a>
                             {% endif %}
                         </div>
                     </div>
                     <div class="recurso-actions">
                         <a href="{% url 'tickets:ticket_create' %}?resource={{ recurso.pk }}" class="recurso-action">
-                            <i class="fa-solid fa-triangle-exclamation" style="color: #bd180f;"></i>
+                            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true" style="color: #bd180f;"></i>
                             Abrir chamado
                         </a>
 
                         <a href="{% url 'reservations:reservation_create' %}" class="recurso-action">
-                            <i class="fa-solid fa-calendar" style="color: #6b3030;"></i>
+                            <i class="fa-solid fa-calendar" aria-hidden="true" style="color: #6b3030;"></i>
                             Reservar recurso
                         </a>
 
                         <div class="recurso-action">
-                            <i class="fa-solid fa-circle-check fa-lg" style="color: #2ba84a;"></i>
+                            <i class="fa-solid fa-circle-check fa-lg" aria-hidden="true" style="color: #2ba84a;"></i>
                             {{ recurso.status }}
                         </div>
 
                         <div class="resource-detail recurso-action">
-                            <i class="fa-solid fa-info fa-lg" style="color: #6b3030;"></i>
+                            <i class="fa-solid fa-info fa-lg" aria-hidden="true" style="color: #6b3030;"></i>
                             <a href="{% url 'resource:resource_detail' recurso.nome %}">Ver detalhes</a>
                         </div>
                     </div>
