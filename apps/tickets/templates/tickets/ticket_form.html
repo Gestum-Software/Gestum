@@ -9,7 +9,7 @@
 
     <link rel="stylesheet" href="{% static 'tickets/css/ticket_form.css' %}">
 
-    <title>Gestum - Chamado</title>
+    <title>{% if object %}Gestum - Editar chamado{% else %}Gestum - Abrir chamado{% endif %}</title>
 </head>
 <body>
     <header>
