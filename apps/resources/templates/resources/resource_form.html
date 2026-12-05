@@ -9,7 +9,7 @@
 
     <link rel="stylesheet" href="{% static 'resources/css/resource_form.css' %}">
 
-    <title>Gestum - Criar recurso</title>
+    <title>{% if object %}Gestum - Editar recurso{% else %}Gestum - Criar recurso{% endif %}</title>
 </head>
 <body>
     <header>
