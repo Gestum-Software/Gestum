@@ -29,7 +29,7 @@
 
     <main>
         <div id="form-modal">
-            <h1>Criar recurso</h1>
+            <h1>{% if object %}Editar recurso{% else %}Criar recurso{% endif %}</h1>
 
             <div class="container-form">
                 <form class="form" action="" method="POST">
